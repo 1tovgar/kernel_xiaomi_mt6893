@@ -1791,8 +1791,11 @@ static int fg_psy_register(struct bq_fg_chip *bq)
 
 static void fg_psy_unregister(struct bq_fg_chip *bq)
 {
-
-	power_supply_unregister(bq->fg_psy);
+	/* Only unregister if the power supply was actually created successfully */
+	if (bq && !IS_ERR_OR_NULL(bq->fg_psy)) {
+		power_supply_unregister(bq->fg_psy);
+		bq->fg_psy = NULL;
+	}
 }
 
 static const u8 fg_dump_regs[] = {
