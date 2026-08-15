@@ -2956,7 +2956,7 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 	uint32_t u4SetInfoLen = 0;
 	struct sk_buff *skb = NULL;
 
-	uint8_t prProg[APF_MAX_PROGRAM_LEN];
+	uint8_t *prProg = NULL; 
 	uint32_t u4ProgLen = 0, u4RecvLen = 0, u4BufLen = 0;
 	uint8_t ucFragNum = 0, ucCurrSeq = 0;
 
@@ -2973,6 +2973,13 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 	if (prGlueInfo->u4ReadyFlag == 0) {
 		DBGLOG(REQ, WARN, "driver is not ready\n");
 		return -EFAULT;
+	}
+
+	/* Dynamically allocate memory for prProg on the heap */
+	prProg = kzalloc(APF_MAX_PROGRAM_LEN, GFP_KERNEL);
+	if (!prProg) {
+		DBGLOG(REQ, ERROR, "Failed to allocate memory for APF program\n");
+		return -ENOMEM;
 	}
 
 	kalMemZero(&rInfo, sizeof(struct PARAM_OFLD_INFO));
@@ -2999,12 +3006,15 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 			if (u4ProgLen == 0) {
 				DBGLOG(REQ, ERROR,
 					"Failed to query APF from firmware.\n");
+				/* Free memory before returning error */
+				kfree(prProg);
 				return -EFAULT;
 			}
 			skb = cfg80211_vendor_cmd_alloc_reply_skb(wiphy,
 				u4ProgLen);
 			if (!skb) {
 				DBGLOG(REQ, ERROR, "Allocate skb failed\n");
+				kfree(prProg);
 				return -ENOMEM;
 			}
 		} else if (rInfo.ucFragSeq <= ucCurrSeq) {
@@ -3033,11 +3043,14 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 				u4ProgLen, prProg) < 0))
 		goto query_apf_failure;
 
+	kfree(prProg);
 	return cfg80211_vendor_cmd_reply(skb);
 
 query_apf_failure:
 	if (skb != NULL)
 		kfree_skb(skb);
+	if (prProg)
+		kfree(prProg);
 	return -EFAULT;
 }
 #endif /* CFG_SUPPORT_APF */
