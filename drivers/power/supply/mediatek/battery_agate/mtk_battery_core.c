@@ -611,6 +611,7 @@ void fgauge_get_profile_id(void)
 	battery_dev = of_find_device_by_node(batterty_node);
 	if (!battery_dev) {
 		bm_err("[%s] of_find_device_by_node fail\n", __func__);
+		of_node_put(batterty_node);
 		return;
 	}
 
@@ -619,6 +620,7 @@ void fgauge_get_profile_id(void)
 		ret = PTR_ERR(channel);
 		bm_err("[%s] iio channel not found %d\n",
 		__func__, ret);
+		of_node_put(batterty_node);
 		return;
 	}
 
@@ -628,6 +630,7 @@ void fgauge_get_profile_id(void)
 
 	if (ret <= 0) {
 		bm_err("[%s] iio_read_channel_processed failed\n", __func__);
+		of_node_put(batterty_node);
 		return;
 	}
 
@@ -639,6 +642,7 @@ void fgauge_get_profile_id(void)
 		sizeof(int)) != TOTAL_BATTERY_NUMBER) {
 		bm_debug("[%s]error! voltage range incorrect!\n",
 			__func__);
+		of_node_put(batterty_node);
 		return;
 	}
 
@@ -654,6 +658,7 @@ void fgauge_get_profile_id(void)
 	bm_debug("[%s]Battery id (%d)\n",
 		__func__,
 		gm.battery_id);
+	of_node_put(batterty_node);
 }
 #elif defined(MTK_GET_BATTERY_ID_BY_GPIO)
 void fgauge_get_profile_id(void)
