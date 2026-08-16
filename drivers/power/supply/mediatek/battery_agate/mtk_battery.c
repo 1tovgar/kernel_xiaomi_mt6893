@@ -110,7 +110,6 @@ static int fcc = 12000000;
 static int thermal_input_current = 6000000;
 #endif
 static bool g_ADC_Cali;
-static struct wakeup_source *status_wakelock;
 extern int mtk_batt_create_votable;
 extern int mtk_batt_destroy_votable;
 
@@ -4151,14 +4150,11 @@ static int battery_callback(
 			battery_main.FORCE_RECHARGE = false;
 			notify_fg_chr_full();
 			battery_update(&battery_main);
-			__pm_relax(status_wakelock);
 		}
 		break;
 	case CHARGER_NOTIFY_START_CHARGING:
 		{
 			/* START CHARGING */
-			if (!status_wakelock->active)
-				__pm_stay_awake(status_wakelock);
 			fg_sw_bat_cycle_accu();
 			battery_main.CHG_FULL_STATUS = false;
 			battery_main.BAT_STATUS = POWER_SUPPLY_STATUS_CHARGING;
@@ -4174,7 +4170,6 @@ static int battery_callback(
 			battery_main.BAT_STATUS =
 			POWER_SUPPLY_STATUS_DISCHARGING;
 			battery_update(&battery_main);
-			__pm_relax(status_wakelock);
 		}
 		break;
 	case CHARGER_NOTIFY_ERROR:
@@ -4594,7 +4589,6 @@ static int __init battery_probe(struct platform_device *dev)
 	battery_main.ti_bms_psy = power_supply_get_by_name("bms");
 #endif
 	battery_lock = wakeup_source_register(NULL, "battery wakelock");
-	status_wakelock =  wakeup_source_register(NULL, "status wakelock");
 	__pm_stay_awake(battery_lock);
 
 /********* adc_cdev **********/
