@@ -46,6 +46,14 @@
 #define GED_DVFS_PERFORMANCE            3
 #define GED_DVFS_TUNING_MODE            int
 
+/* Clock-switch states expected by r49+ MTK GPU drivers. */
+#ifndef GED_SLEEP
+#define GED_SLEEP                       0
+#endif
+#ifndef GED_POWER_ON
+#define GED_POWER_ON                    1
+#endif
+
 #define GED_EVENT_TOUCH            (1 << 0)
 #define GED_EVENT_THERMAL          (1 << 1)
 #define GED_EVENT_WFD              (1 << 2)
@@ -106,6 +114,8 @@ struct GpuUtilization_Ex {
 	unsigned int util_3d;
 	unsigned int util_ta;
 	unsigned int util_compute;
+	/* Filled by newer MTK GPU drivers (r49+); GED copies it opaquely. */
+	unsigned long long delta_time;
 };
 
 bool ged_dvfs_cal_gpu_utilization_ex(unsigned int *pui32Loading,
@@ -160,6 +170,24 @@ int ged_dvfs_init_opp_cost(void);
 GED_ERROR ged_dvfs_system_init(void);
 void ged_dvfs_system_exit(void);
 unsigned long ged_dvfs_get_last_commit_idx(void);
+
+/*
+ * Compatibility API used by newer MTK GPU drivers (r49+). This GED only
+ * tracks a single commit index, so the top/stack accessors alias it and the
+ * sysram helpers report the index without storing it.
+ */
+int ged_dvfs_get_last_commit_top_idx(void);
+int ged_dvfs_get_last_commit_stack_idx(void);
+unsigned long ged_dvfs_write_sysram_last_commit_idx(void);
+unsigned long ged_dvfs_write_sysram_last_commit_top_idx(void);
+unsigned long ged_dvfs_write_sysram_last_commit_stack_idx(void);
+unsigned long ged_dvfs_write_sysram_last_commit_dual(void);
+unsigned long ged_dvfs_write_sysram_last_commit_idx_test(int commit_idx);
+unsigned long ged_dvfs_write_sysram_last_commit_top_idx_test(int commit_idx);
+unsigned long ged_dvfs_write_sysram_last_commit_stack_idx_test(int commit_idx);
+unsigned long ged_dvfs_write_sysram_last_commit_dual_test(int top_idx,
+	int stack_idx);
+int ged_dvfs_update_step_size(int low_step, int med_step, int high_step);
 
 extern void (*ged_kpi_set_gpu_dvfs_hint_fp)(int t_gpu_target,
 	int boost_accum_gpu);

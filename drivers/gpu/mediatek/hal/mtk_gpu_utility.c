@@ -105,6 +105,27 @@ bool mtk_get_gpu_idle(unsigned int *pIdle)
 }
 EXPORT_SYMBOL(mtk_get_gpu_idle);
 
+void (*mtk_set_gpu_idle_fp)(unsigned int val) = NULL;
+EXPORT_SYMBOL(mtk_set_gpu_idle_fp);
+
+void mtk_set_gpu_idle(unsigned int val)
+{
+	if (mtk_set_gpu_idle_fp != NULL)
+		mtk_set_gpu_idle_fp(val);
+}
+EXPORT_SYMBOL(mtk_set_gpu_idle);
+
+/*
+ * These hooks normally live in the vendor mtk_gpu_hal module. The r49p1 DDK
+ * registers its own implementations when built into the kernel, so provide
+ * the symbols locally.
+ */
+void (*mtk_notify_gpu_freq_change_fp)(u32 clk_idx, u32 gpufreq) = NULL;
+EXPORT_SYMBOL(mtk_notify_gpu_freq_change_fp);
+
+u64 (*mtk_get_system_timer_fp)(void) = NULL;
+EXPORT_SYMBOL(mtk_get_system_timer_fp);
+
 unsigned int (*mtk_get_gpu_freq_fp)(void) = NULL;
 EXPORT_SYMBOL(mtk_get_gpu_freq_fp);
 

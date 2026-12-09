@@ -553,9 +553,72 @@ void (*ged_dvfs_gpu_freq_commit_fp)(unsigned long ui32NewFreqID,
 	GED_DVFS_COMMIT_TYPE eCommitType, int *pbCommited) = NULL;
 EXPORT_SYMBOL(ged_dvfs_gpu_freq_commit_fp);
 
+void (*ged_dvfs_gpu_freq_dual_commit_fp)(unsigned long gpuNewFreqID,
+	unsigned long stackNewFreqID, int *pbCommited) = NULL;
+EXPORT_SYMBOL(ged_dvfs_gpu_freq_dual_commit_fp);
+
+int (*ged_dvfs_set_gpu_core_mask_fp)(u64 core_mask) = NULL;
+EXPORT_SYMBOL(ged_dvfs_set_gpu_core_mask_fp);
+
 unsigned long ged_dvfs_get_last_commit_idx(void)
 {
 	return g_ged_dvfs_commit_idx;
+}
+
+int ged_dvfs_get_last_commit_top_idx(void)
+{
+	return (int)g_ged_dvfs_commit_idx;
+}
+
+int ged_dvfs_get_last_commit_stack_idx(void)
+{
+	return (int)g_ged_dvfs_commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_idx(void)
+{
+	return g_ged_dvfs_commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_top_idx(void)
+{
+	return g_ged_dvfs_commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_stack_idx(void)
+{
+	return g_ged_dvfs_commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_dual(void)
+{
+	return g_ged_dvfs_commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_idx_test(int commit_idx)
+{
+	return (unsigned long)commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_top_idx_test(int commit_idx)
+{
+	return (unsigned long)commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_stack_idx_test(int commit_idx)
+{
+	return (unsigned long)commit_idx;
+}
+
+unsigned long ged_dvfs_write_sysram_last_commit_dual_test(int top_idx,
+	int stack_idx)
+{
+	return (unsigned long)top_idx;
+}
+
+int ged_dvfs_update_step_size(int low_step, int med_step, int high_step)
+{
+	return 0;
 }
 
 #ifdef CONFIG_MTK_GPU_OPP_STATS_SUPPORT
